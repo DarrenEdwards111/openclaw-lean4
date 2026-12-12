@@ -36,16 +36,15 @@ describe("child process limits", () => {
       const fs = require("node:fs");
       const { spawn } = require("node:child_process");
       const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000);"], { stdio: "ignore" });
-      fs.writeFileSync(process.env.PIDFILE, String(child.pid));
+      fs.writeFileSync(process.argv[1], String(child.pid));
       setInterval(() => {}, 1000);
     `;
     const result = await runCommand({
       command: process.execPath,
-      args: ["-e", script],
+      args: ["-e", script, pidFile],
       cwd: dir,
       timeoutMs: 400,
       maxOutputBytes: 10_000,
-      env: { ...process.env, PIDFILE: pidFile },
     });
     expect(result.timedOut).toBe(true);
     const grandchild = Number(readFileSync(pidFile, "utf8"));

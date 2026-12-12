@@ -60,4 +60,15 @@ describe.skipIf(skipped)("real Lean 4", () => {
     expect(result.ok).toBe(true);
     expect(result.goals.join("\n")).toMatch(/True/);
   }, 90_000);
+
+  it("audits Unicode-named theorems and rejects a non-standard axiom behind one", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "lean4-e2e-unicode-"));
+    const file = path.join(dir, "Unicode.lean");
+    writeFileSync(file, "axiom forbidden : False\n\ntheorem clean : True := True.intro\n\ntheorem naïve : False := forbidden\n");
+    const result = await leanAudit({ workspace: dir, file }, config);
+    expect(result.theorems.map((theorem) => theorem.name).sort()).toEqual(["clean", "naïve"]);
+    expect(result.theorems.find((theorem) => theorem.name === "naïve")?.nonstandardAxioms).toContain("forbidden");
+    expect(result.coverage.unsupported).toEqual([]);
+    expect(result.verified).toBe(false);
+  }, 90_000);
 });
