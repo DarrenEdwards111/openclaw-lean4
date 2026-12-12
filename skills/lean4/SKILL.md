@@ -1,7 +1,7 @@
 ---
 name: lean4
 description: Draft a Lean 4 proof, inspect tactic goals, typecheck, and audit sorry plus axioms before calling it done.
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Lean 4 proof loop
@@ -20,6 +20,14 @@ Use the `openclaw-lean4` tools. They are local and model-agnostic: any model can
 
 Stop when `lean_audit.verified` is true. Otherwise keep the loop going and quote the `holesInScope`, `theorems[].nonstandardAxioms`, and `diagnostics` in the next edit.
 
+## Security: this executes code
+
+Lean typechecking and every `lake` command run Lean and Lake metaprograms (`#eval`, macros, tactics, lakefile and build scripts) locally on the configured project root, with the operating-system privileges of the Gateway user. The plugin passes children only an allowlisted toolchain environment (no API keys or Gateway secrets), but it is not a sandbox.
+
+- Only point the tools at projects you trust. Do not run `lean_check`, `lean_goals`, or `lean_audit` on source from an untrusted origin without the user's approval.
+- For untrusted code, the operator should run the Gateway inside an OS sandbox or container with host approvals. Tell the user if you are asked to run code you cannot vouch for.
+- Never put secrets or private data into snippets or files you check, and do not write `#eval` or `IO` code that reads the environment, files outside the project, or the network.
+
 ## How to read results
 
 - Positions in tool arguments and diagnostics are 1-based. Language-server columns are UTF-16 code units, matching the Lean server.
@@ -27,6 +35,7 @@ Stop when `lean_audit.verified` is true. Otherwise keep the loop going and quote
 - The Lean process exit code is `process.exitCode`. It is nested so a nonzero compiler status stays an observation instead of a host-level tool failure. `timedOut: true` means the plugin killed the child after `timeoutMs`.
 - A file-wide audit covers every `theorem` and `lemma`. Pass `theorems` to audit named declarations only. Holes outside those declaration spans stay in `holes` and do not fail `verified` when every requested name was found and its own span and axioms are clean. If a requested name is not found in the file, any hole in the file fails that audit.
 - `verified` is true only when the file typechecks, every audited declaration is found, none of them uses an in-scope `sorry` or `admit`, and every axiom is in `{propext, Classical.choice, Quot.sound}` plus the operator's `extraStandardAxioms`. `sorryAx` always fails.
+- `coverage` lists `discovered`, `audited`, `unsupported`, and `missing` declarations. Unicode and «quoted» names are audited. Any `unsupported` or `missing` entry makes `verified` false: rename the declaration or pass it in `theorems`, and do not claim a result until both lists are empty.
 - `native_decide` / `decide` can pull `Lean.ofReduceBool` and `Lean.trustCompiler`. Those fail a strict audit unless the operator adds them deliberately. Do not add `sorryAx`.
 
 ## Paths and timeouts
