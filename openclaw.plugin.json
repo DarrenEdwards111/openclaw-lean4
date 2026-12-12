@@ -1,0 +1,146 @@
+{
+  "id": "openclaw-lean4",
+  "name": "OpenClaw Lean 4",
+  "description": "Typecheck Lean 4 files, inspect tactic goals through the Lean language server, and audit sorry, admit, and non-standard axioms. Model-agnostic and local; no API keys.",
+  "version": "0.1.0",
+  "categories": ["developer-tools"],
+  "skills": ["skills/lean4"],
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "tools": ["lean_env_status", "lean_check", "lean_goals", "lean_audit"]
+  },
+  "recommendedPrompts": [
+    "Check whether this Lean 4 file typechecks and list every diagnostic.",
+    "Show the tactic goal at the current sorry and suggest the next tactic.",
+    "Audit this Lean 4 file for sorry and axioms outside the standard trio."
+  ],
+  "uiHints": {
+    "commandTimeoutMs": {
+      "label": "Command timeout (ms)",
+      "placeholder": "120000"
+    },
+    "lspRequestTimeoutMs": {
+      "label": "Language server timeout (ms)",
+      "placeholder": "30000"
+    },
+    "lspIdleShutdownMs": {
+      "label": "Idle server shutdown (ms)",
+      "placeholder": "60000"
+    },
+    "lspMaxLifetimeMs": {
+      "label": "Server lifetime (ms)",
+      "placeholder": "600000"
+    },
+    "maxOutputBytes": {
+      "label": "Maximum output bytes",
+      "placeholder": "200000"
+    },
+    "maxDiagnostics": {
+      "label": "Maximum diagnostics",
+      "placeholder": "200"
+    },
+    "maxFileBytes": {
+      "label": "Maximum file bytes",
+      "placeholder": "500000"
+    },
+    "workspaceRoot": {
+      "label": "Workspace root"
+    },
+    "extraStandardAxioms": {
+      "label": "Extra accepted axioms"
+    },
+    "leanBin": {
+      "label": "lean binary"
+    },
+    "lakeBin": {
+      "label": "lake binary"
+    },
+    "elanBin": {
+      "label": "elan binary"
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "commandTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000,
+        "description": "Maximum milliseconds for a lean or lake process."
+      },
+      "lspRequestTimeoutMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 180000,
+        "description": "Maximum milliseconds for one Lean language-server request."
+      },
+      "lspIdleShutdownMs": {
+        "type": "integer",
+        "minimum": 1000,
+        "maximum": 600000,
+        "description": "Close an idle Lean language server after this many milliseconds."
+      },
+      "lspMaxLifetimeMs": {
+        "type": "integer",
+        "minimum": 5000,
+        "maximum": 3600000,
+        "description": "Restart a Lean language server after this lifetime, even if it is busy."
+      },
+      "maxOutputBytes": {
+        "type": "integer",
+        "minimum": 4096,
+        "maximum": 2000000,
+        "description": "Maximum combined stdout and stderr bytes kept from a child process."
+      },
+      "maxDiagnostics": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "description": "Maximum diagnostics returned by one tool call."
+      },
+      "maxFileBytes": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 2000000,
+        "description": "Maximum Lean source bytes read or accepted as a snippet."
+      },
+      "workspaceRoot": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Absolute or process-relative directory. Every tool path must stay inside this directory."
+      },
+      "extraStandardAxioms": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "maxItems": 32,
+        "description": "Additional axiom names treated as acceptable. sorryAx, sorry, and admit are ignored."
+      },
+      "leanBin": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Absolute path to the lean executable. Overrides PATH and ~/.elan/bin."
+      },
+      "lakeBin": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Absolute path to the lake executable."
+      },
+      "elanBin": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "description": "Absolute path to the elan executable."
+      }
+    }
+  }
+}

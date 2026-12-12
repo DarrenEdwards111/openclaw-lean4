@@ -1,0 +1,63 @@
+{
+  "name": "openclaw-lean4",
+  "version": "0.1.0",
+  "description": "Model-agnostic OpenClaw tools for Lean 4 typechecking, proof goals, and axiom audits.",
+  "author": "Darren Edwards",
+  "license": "MIT",
+  "homepage": "https://github.com/DarrenEdwards111/openclaw-lean4",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DarrenEdwards111/openclaw-lean4"
+  },
+  "bugs": {
+    "url": "https://github.com/DarrenEdwards111/openclaw-lean4/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE",
+    "skills"
+  ],
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint --deny-warnings src test",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "typebox": "1.4.5"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.17"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "openclaw": "2026.12.6",
+    "oxlint": "1.30.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  },
+  "openclaw": {
+    "extensions": [
+      "./dist/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.5.17",
+      "minGatewayVersion": "2026.5.17"
+    },
+    "build": {
+      "openclawVersion": "2026.12.6",
+      "pluginSdkVersion": "2026.12.6"
+    }
+  }
+}
