@@ -1,8 +1,8 @@
 {
   "id": "openclaw-lean4",
   "name": "OpenClaw Lean 4",
-  "description": "Typecheck Lean 4 files, inspect tactic goals through the Lean language server, and audit sorry, admit, and non-standard axioms. Model-agnostic and local; no API keys.",
-  "version": "0.1.0",
+  "description": "Typecheck Lean 4 files, inspect tactic goals through the Lean language server, and audit sorry, admit, and non-standard axioms. Model-agnostic and local; no API keys. Security: Lean and Lake run locally on the configured project root with the Gateway user's privileges (Lean metaprograms, #eval, and Lake scripts execute). Child processes receive only an allowlisted environment, which is not a sandbox. Use trusted projects or an OS sandbox/container with host approval.",
+  "version": "0.1.1",
   "categories": ["developer-tools"],
   "skills": ["skills/lean4"],
   "activation": {

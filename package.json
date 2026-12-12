@@ -1,6 +1,6 @@
 {
   "name": "openclaw-lean4",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Model-agnostic OpenClaw tools for Lean 4 typechecking, proof goals, and axiom audits.",
   "author": "Darren Edwards",
   "license": "MIT",
