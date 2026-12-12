@@ -153,6 +153,20 @@ const theoremSchema = Type.Object(
   { additionalProperties: false },
 );
 
+const coverageSchema = Type.Object(
+  {
+    discovered: Type.Integer({ description: "Theorem and lemma declarations the scanner found (or names requested)." }),
+    audited: Type.Integer({ description: "Names that received a successful #print axioms report." }),
+    unsupported: Type.Array(Type.String(), {
+      description: "Declarations whose name could not be safely queried. Any entry makes verified false.",
+    }),
+    missing: Type.Array(Type.String(), {
+      description: "Queried names with no axiom report from Lean. Any entry makes verified false.",
+    }),
+  },
+  { additionalProperties: false },
+);
+
 export const auditSchema = Type.Object(
   {
     ok: Type.Boolean(),
@@ -170,6 +184,7 @@ export const auditSchema = Type.Object(
     holes: Type.Array(holeSchema),
     holesInScope: Type.Array(holeSchema),
     theorems: Type.Array(theoremSchema),
+    coverage: coverageSchema,
     errorCount: Type.Integer(),
     warningCount: Type.Integer(),
     diagnosticsTruncated: Type.Boolean(),

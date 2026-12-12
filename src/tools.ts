@@ -110,6 +110,7 @@ function blankAudit(workspace: string, timeoutMs: number, started: number, patch
     holes: [],
     holesInScope: [],
     theorems: [],
+    coverage: { discovered: 0, audited: 0, unsupported: [], missing: [] },
     errorCount: 0,
     warningCount: 0,
     diagnosticsTruncated: false,
@@ -502,6 +503,8 @@ export async function leanAudit(
     const scanned = scanLeanSource(source);
     const scope = params.theorems && params.theorems.length > 0 ? "theorems" : "file";
     let names: string[];
+    // Declarations the scanner found but whose names cannot be queried safely. They fail the audit.
+    let unsupported: string[] = [];
     if (scope === "theorems") {
       try {
         names = assertLeanNames(params.theorems ?? []);
@@ -516,11 +519,22 @@ export async function leanAudit(
         });
       }
     } else {
-      names = scanned.declarations
-        .filter((declaration) => declaration.kind !== "boundary" && LEAN_NAME.test(declaration.qualifiedName))
+      const discovered = scanned.declarations.filter((declaration) => declaration.kind !== "boundary");
+      names = discovered
+        .filter((declaration) => LEAN_NAME.test(declaration.qualifiedName))
         .map((declaration) => declaration.qualifiedName)
         .filter((name, index, all) => all.indexOf(name) === index);
+      unsupported = discovered
+        .filter((declaration) => !LEAN_NAME.test(declaration.qualifiedName))
+        .map((declaration) => declaration.qualifiedName || `<unnamed ${declaration.kind} at line ${declaration.line}>`)
+        .filter((name, index, all) => all.indexOf(name) === index);
     }
+    const coverageOf = (audited: number, missing: string[]): AuditResult["coverage"] => ({
+      discovered: names.length + unsupported.length,
+      audited,
+      unsupported,
+      missing,
+    });
     const holeScope =
       scope === "file"
         ? { holesInScope: scanned.holes, missingDeclaration: false }
@@ -543,7 +557,11 @@ export async function leanAudit(
       return blankAudit(workspace, timeoutMs, started, {
         ok: !executed.result.timedOut && !executed.result.spawnError,
         code: executed.result.timedOut ? "timeout" : "no_theorems",
-        message: "No theorem or lemma declarations were found. verified is false until a named declaration is audited.",
+        message:
+          unsupported.length > 0
+            ? `No auditable theorem names were found, and these declarations could not be queried safely: ${unsupported.join(", ")}. verified is false.`
+            : "No theorem or lemma declarations were found. verified is false until a named declaration is audited.",
+        coverage: coverageOf(0, []),
         timedOut: executed.result.timedOut,
         verified: false,
         succeeded: typechecked,
@@ -635,8 +653,12 @@ export async function leanAudit(
     );
     const counts = countSeverities(diagnostics);
     const succeeded = executed.result.exitCode === 0 && !executed.result.truncated;
+    const missing = theorems.filter((theorem) => !theorem.found).map((theorem) => theorem.name);
+    const coverage = coverageOf(theorems.length - missing.length, missing);
     const verified =
       succeeded &&
+      unsupported.length === 0 &&
+      missing.length === 0 &&
       counts.errorCount === 0 &&
       holeScope.holesInScope.length === 0 &&
       !holeScope.missingDeclaration &&
@@ -651,7 +673,9 @@ export async function leanAudit(
     if (nonstandard.length > 0) {
       problems.push(`non-standard axioms ${nonstandard.join(", ")}`);
     }
-    const missing = theorems.filter((theorem) => !theorem.found).map((theorem) => theorem.name);
+    if (unsupported.length > 0) {
+      problems.push(`declarations not audited (unsupported name): ${unsupported.join(", ")}`);
+    }
     if (missing.length > 0) {
       problems.push(`theorems not found: ${missing.join(", ")}`);
     }
@@ -672,6 +696,7 @@ export async function leanAudit(
       holes: scanned.holes,
       holesInScope: holeScope.holesInScope,
       theorems,
+      coverage,
       errorCount: counts.errorCount,
       warningCount: counts.warningCount,
       diagnosticsTruncated: collected.truncated || executed.result.truncated,

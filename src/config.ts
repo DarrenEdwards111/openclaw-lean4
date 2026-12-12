@@ -5,7 +5,12 @@ export const BUILTIN_STANDARD_AXIOMS = ["propext", "Classical.choice", "Quot.sou
 
 const FORBIDDEN_EXTRA_AXIOMS = new Set(["sorryAx", "sorry", "admit"]);
 
-export const LEAN_NAME = /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/;
+// Lean identifiers: Unicode letters (except the reserved λ, Π, Σ), digits, `_`, `'`, `!`, `?`,
+// and «quoted» components. Quoted components cannot contain guillemets or newlines, and no
+// component can contain whitespace or command separators, so a matching name cannot inject Lean.
+const NAME_COMPONENT =
+  "(?:«[^«»\\r\\n]+»|[[\\p{L}_]--[λΠΣ]][[\\p{L}\\p{N}_'!?]--[λΠΣ]]*)";
+export const LEAN_NAME = new RegExp(`^${NAME_COMPONENT}(?:\\.${NAME_COMPONENT})*$`, "v");
 
 export const configSchema = Type.Object(
   {

@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { constants } from "node:fs";
 import { accessSync } from "node:fs";
 import path from "node:path";
+import { buildChildEnv } from "./env.js";
 
 const CHILD_KEY = Symbol.for("openclaw-lean4.child-processes");
 
@@ -73,8 +74,12 @@ export function spawnTracked(
 ): ChildProcess {
   const child = spawn(command, args, {
     cwd: options.cwd,
-    env: options.env ?? process.env,
+    // Never inherit the Gateway environment: only allowlisted toolchain variables are passed.
+    env: buildChildEnv(options.env ?? process.env),
     stdio: options.stdio,
+    // No shell: command and args are passed as an argv array, so nothing is interpolated.
+    shell: false,
+    // Own process group so a timeout or shutdown can kill grandchildren.
     detached: true,
     windowsHide: true,
   });

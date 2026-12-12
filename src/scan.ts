@@ -144,8 +144,14 @@ function tokenize(source: string): Token[] {
       const startColumn = column;
       let text = char;
       advance();
-      while (index < source.length && isIdentPart(source[index] ?? "")) {
-        text += source[index];
+      while (index < source.length) {
+        const current = source[index] ?? "";
+        // A dot continues a dotted name (`Foo.bar`) only when an identifier follows it.
+        const continuesName = current === "." && isIdentStart(source[index + 1] ?? "");
+        if (!isIdentPart(current) && !continuesName) {
+          break;
+        }
+        text += current;
         advance();
       }
       tokens.push({ text, line: startLine, column: startColumn, quoted: false });
@@ -243,7 +249,7 @@ export function scanLeanSource(source: string): {
       declarations.push({
         kind: token.text === "theorem" || token.text === "lemma" ? token.text : "boundary",
         name,
-        qualifiedName: name ? qualify(namespaces, nameToken?.quoted ? nameToken.text : name) : "",
+        qualifiedName: name ? qualify(namespaces, name) : "",
         line: token.line,
         column: token.column,
         endLine: Number.POSITIVE_INFINITY,
